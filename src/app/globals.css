@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+:root {
+  --bg-oat-cream: #f7f3ee;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #efe8df;
+  --ink-espresso: #1c1714;
+  --ink-muted: #5c524b;
+  --accent-brass: #c58b57;
+  --accent-brass-dark: #9e6838;
+  --accent-terracotta: #b85d43;
+  --accent-sage: #4b6b53;
+  --border-warm: #e2d8cc;
+}
+
+@theme inline {
+  --color-oat-cream: var(--bg-oat-cream);
+  --color-surface: var(--bg-surface);
+  --color-surface-alt: var(--bg-surface-alt);
+  --color-espresso: var(--ink-espresso);
+  --color-muted-ink: var(--ink-muted);
+  --color-brass: var(--accent-brass);
+  --color-brass-dark: var(--accent-brass-dark);
+  --color-terracotta: var(--accent-terracotta);
+  --color-sage: var(--accent-sage);
+  --color-warm-border: var(--border-warm);
+
+  --font-serif: var(--font-serif), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-oat-cream);
+  color: var(--ink-espresso);
+}
+
+body {
+  background-color: var(--bg-oat-cream);
+  color: var(--ink-espresso);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Tabular numerals for INR pricing, modifiers, and checkout totals */
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial serif heading helper */
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.015em;
+}

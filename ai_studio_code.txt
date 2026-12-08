@@ -1,0 +1,72 @@
+Act as a Senior Full-Stack Creative Developer & WebGL Architect specializing in Next.js, React Three Fiber, and high-converting e-commerce/hospitality platforms.
+
+We are building a commercial 3D website for an artisan cafe owner in India. The #1 priority is seamlessly connecting the physical cafe's Warm Artisan aesthetic to full, production-grade business logic—using an Apple-style product showcase layout (clean, fast, conversion-focused, never clunky).
+
+If `cafe-blueprint.html` exists in the workspace root, read it first as our canonical reference specification.
+
+---
+
+### 1. DESIGN SYSTEM & AESTHETIC RULES ("Warm Artisan + Apple Showcase")
+- Background: Oat Cream (#F7F3EE) | Surface Alt: (#EFE8DF)
+- Primary Ink: Espresso Charcoal (#1C1714) | Muted Ink: (#5C524B)
+- Primary Accent: Burnished Brass / Crema (#C58B57) | Secondary: Roast Terracotta (#B85D43)
+- Typography: Editorial Serif (`Instrument Serif` or `Playfair Display`) for headings + geometric Sans (`Plus Jakarta Sans` with tabular numerals) for pricing, modifiers, and checkout.
+- 3D Lighting Mood: Warm 3200K studio key light, golden-hour rim light, soft ContactShadows on clean studio pedestals. Automatically shift lighting warmer in the evening (6:00 PM – 6:00 AM local time).
+
+---
+
+### 2. TECH STACK & HARD CONSTRAINTS
+- Framework: Next.js (App Router, TypeScript, `src/` directory) + Tailwind CSS.
+- 3D Engine: `three`, `@react-three/fiber` (v9 for React 19, or v8 for React 18), `@react-three/drei`, `gsap` (ScrollTrigger).
+- State Management: `zustand` (with `persist` middleware for cart and `?table=N` dine-in state).
+- Backend & Realtime: Supabase (PostgreSQL, Auth for `/admin`, Realtime WebSockets).
+- Payments: Razorpay (INR currency, UPI & Cards, server-verified HMAC-SHA256 webhooks).
+- CRITICAL RULES:
+  1. Add `transpilePackages: ['three']` to `next.config.ts`.
+  2. Strictly isolate all R3F `<Canvas>` components inside `"use client"` boundaries with `Suspense` and a graceful 2D WebGL-unsupported fallback image.
+  3. Set `useGLTF.setDecoderPath('/draco/')` pointing to local decoders in `/public/draco/`.
+  4. Store and compute ALL prices in **INR paise (integers)** (e.g., ₹260 = 26000) with 5% GST calculated on the server. NEVER trust client-submitted prices during checkout.
+
+---
+
+### 3. MY DOWNLOADED 3D ASSETS
+I already have 3D assets downloaded. Map and load them from `/public/models/` (build a clean procedural mesh fallback or placeholder wrapper if any file isn't converted yet):
+- Hero Centerpiece Model: [e.g., hero-mug.glb]
+- Signature Drink (Exploded Scroll Reveal): [e.g., signature-drink.glb]
+- Pastry Display / Glass Cloche: [e.g., pastry-cloche.glb]
+- Retail Coffee Bean Bag (360° Inspector): [e.g., bean-bag.glb]
+- Cafe Seating Diorama (Table Reservation): [e.g., cafe-diorama.glb]
+
+---
+
+### 4. CORE PAGES & FEATURES TO BUILD
+1. **Main Showcase (`/`):**
+   - **Navbar:** Live Open/Closed pill synced from DB, Dine-in Table badge (auto-detected from `/?table=N`), Ambience audio toggle, Cart trigger.
+   - **Section 1 (Hero):** Floating 3D Hero centerpiece with subtle cursor parallax, live "Brewing Fresh" status, and quick CTAs (`Order Pickup`, `Reserve a Seat`).
+   - **Section 2 (Exploded Signature Drink):** Sticky 3D canvas animated via GSAP ScrollTrigger that separates drink layers on scroll with Apple-style ingredient callouts + `Customize & Add` CTA.
+   - **Section 3 (Interactive Tasting Pedestal):** Split-screen customizer. Left = 3D rotating pedestal (swaps Hot ceramic mug ↔ Iced tumbler live, or lifts pastry cloche on hover). Right = 2D modifiers (Size, Milk, Add-ons) + real-time Sold Out states.
+   - **Section 4 (Roastery Shelf):** 360° interactive coffee bag with grind selector & add-to-cart.
+   - **Section 5 (Cafe Table Diorama):** Minimalist architectural cutaway where users pick a Date/Time slot and click available 3D seating pods (`Window Bar`, `Oak Booth`, `Patio`) to reserve.
+   - **Section 6 (Loyalty & Cafe Pulse):** Tactile 3D member card preview + "Now Playing in Cafe" spinning vinyl bar.
+2. **Cart Drawer & Checkout (`/api/checkout`, `/api/webhooks/razorpay`):**
+   - Supports `dine_in`, `pickup` (time-slot), and `delivery`.
+   - Server verifies stock & recalculates subtotal + 5% GST before creating a Razorpay order.
+   - Webhook verifies signature, marks order `paid`, broadcasts to KDS, and awards loyalty stamps.
+3. **Live Order Tracker (`/orders/[id]`):** Real-time status updates (`Queued → Preparing → Ready`).
+4. **Owner Admin & KDS (`/admin`):** Staff-protected dashboard with live incoming order cards (with notification chime), 1-tap menu stock toggle, table reservation manager, and **Live Chalkboard / Now-Playing CMS** that pushes updates to the 3D homepage in real time.
+
+---
+
+### 5. EXECUTION INSTRUCTIONS (WORK IN PHASES)
+Do NOT rush or leave stubbed `// TODO` business logic. Work phase-by-phase and wait for my confirmation after each phase:
+
+- **Start right now with PHASE 1:**
+  1. Inspect the current workspace directory and `package.json`.
+  2. Propose/run the installation of required packages and setup `/public/draco/` and `next.config.ts`.
+  3. Set up the Warm Artisan typography, Tailwind theme, and `supabase/schema.sql`.
+  4. Build the core `StudioCanvas.tsx` (with WebGL check, evening lighting shift, and ErrorBoundary) and `useCafeStore.ts` (Zustand cart + `?table=` parser).
+  5. Summarize what you created and verify there are zero TypeScript errors before we move to Phase 2 (3D Scenes & GSAP Scroll).
+
+make a plan
+
+start the website on local

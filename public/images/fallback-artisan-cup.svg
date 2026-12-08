@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <rect width="640" height="480" rx="24" fill="#EFE8DF" />
+  <ellipse cx="320" cy="368" rx="140" ry="22" fill="#2C1E16" fill-opacity="0.14" />
+  <ellipse cx="320" cy="356" rx="116" ry="18" fill="#E2D8CC" stroke="#C58B57" stroke-width="2" />
+  <path d="M236 184h168l-16 142c-4 22-24 34-68 34s-64-12-68-34l-16-142z" fill="#F7F3EE" stroke="#1C1714" stroke-width="3" />
+  <path d="M402 208c28 0 46 18 46 44s-18 46-46 46h-8" stroke="#1C1714" stroke-width="10" stroke-linecap="round" />
+  <path d="M402 208c28 0 46 18 46 44s-18 46-46 46h-8" stroke="#F7F3EE" stroke-width="4" stroke-linecap="round" />
+  <ellipse cx="320" cy="184" rx="84" ry="18" fill="#C58B57" stroke="#1C1714" stroke-width="3" />
+  <ellipse cx="320" cy="184" rx="64" ry="11" fill="#6F4327" />
+  <path d="M286 178c18 10 50 10 68 0" stroke="#F7F3EE" stroke-width="4" stroke-linecap="round" />
+  <path d="M294 134c-8-14 8-24 0-38M324 128c-8-14 8-24 0-38M352 136c-8-14 8-24 0-38" stroke="#C58B57" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+  <text x="320" y="424" text-anchor="middle" fill="#5C524B" font-family="Georgia, serif" font-size="18">
+    Kala &amp; Crema — Artisan Studio Showcase
+  </text>
+</svg>

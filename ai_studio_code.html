@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warm Artisan 3D Cafe — Engineering Blueprint & IDE Companion</title>
+  <style>
+    :root {
+      --bg-cream: #F7F3EE;
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #EFE8DF;
+      --ink-espresso: #1C1714;
+      --ink-muted: #5C524B;
+      --accent-brass: #C58B57;
+      --accent-brass-dark: #9E6838;
+      --accent-terracotta: #B85D43;
+      --accent-sage: #4B6B53;
+      --border-warm: #E2D8CC;
+      --code-bg: #1E1916;
+      --code-text: #F2EAE1;
+      --sidebar-w: 290px;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Plus Jakarta Sans", Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-cream);
+      color: var(--ink-espresso);
+      line-height: 1.65;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-warm);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      padding: 24px 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand-box {
+      border-bottom: 1px solid var(--border-warm);
+      padding-bottom: 16px;
+    }
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-brass-dark);
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      margin-top: 4px;
+      color: var(--ink-espresso);
+    }
+
+    /* Progress Tracker */
+    .progress-card {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-warm);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .progress-bar-bg {
+      height: 8px;
+      background: var(--border-warm);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-brass), var(--accent-terracotta));
+      transition: width 0.3s ease;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-list a {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .nav-list a:hover, .nav-list a.active {
+      background: var(--bg-surface-alt);
+      color: var(--ink-espresso);
+      font-weight: 600;
+    }
+    .nav-sub {
+      padding-left: 14px;
+      font-size: 12.5px !important;
+      opacity: 0.85;
+    }
+
+    .reset-btn {
+      margin-top: auto;
+      background: transparent;
+      border: 1px solid var(--border-warm);
+      color: var(--ink-muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: var(--bg-surface-alt); color: var(--ink-espresso); }
+
+    /* Main Content */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 40px 48px 100px;
+      max-width: 1120px;
+    }
+
+    .hero-banner {
+      background: var(--ink-espresso);
+      color: var(--bg-cream);
+      border-radius: 16px;
+      padding: 36px 40px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(197, 139, 87, 0.25), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-banner h1 {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .hero-banner p {
+      color: #D8CFC6;
+      max-width: 720px;
+      font-size: 15px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(197, 139, 87, 0.4);
+      color: #F3DFCA;
+    }
+
+    section {
+      margin-bottom: 56px;
+      scroll-margin-top: 24px;
+    }
+    h2 {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h3 {
+      font-size: 18px;
+      margin: 24px 0 10px;
+      color: var(--ink-espresso);
+    }
+    h4 {
+      font-size: 14.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-brass-dark);
+      margin: 18px 0 8px;
+    }
+    p { margin-bottom: 12px; font-size: 14.5px; color: var(--ink-muted); }
+    strong { color: var(--ink-espresso); }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin: 16px 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 16px 0; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h4 { margin-top: 0; }
+
+    .callout {
+      border-left: 4px solid var(--accent-brass);
+      background: var(--bg-surface);
+      padding: 16px 20px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 18px 0;
+      border-top: 1px solid var(--border-warm);
+      border-right: 1px solid var(--border-warm);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .callout.warn { border-left-color: var(--accent-terracotta); }
+    .callout.good { border-left-color: var(--accent-sage); }
+
+    /* Diagrams / Flow Boxes */
+    .flow-diagram {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    .flow-node {
+      background: var(--bg-cream);
+      border: 1px solid var(--accent-brass);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-espresso);
+    }
+    .flow-node.dark {
+      background: var(--ink-espresso);
+      color: var(--bg-cream);
+      border-color: var(--ink-espresso);
+    }
+    .flow-arrow { color: var(--accent-brass-dark); font-weight: 700; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border-warm);
+      margin: 16px 0;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-warm);
+    }
+    th {
+      background: var(--bg-surface-alt);
+      font-weight: 700;
+      color: var(--ink-espresso);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Code Blocks */
+    .code-wrap {
+      position: relative;
+      margin: 14px 0 22px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #352D27;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #2A231F;
+      border-bottom: 1px solid #3A312B;
+      font-size: 12px;
+      color: #C9BCAE;
+      font-family: var(--font-mono);
+    }
+    .copy-btn {
+      background: rgba(197, 139, 87, 0.18);
+      border: 1px solid rgba(197, 139, 87, 0.5);
+      color: #F3DFCA;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+    .copy-btn:hover { background: var(--accent-brass); color: var(--ink-espresso); }
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: var(--code-text);
+    }
+
+    /* Checklists */
+    .phase-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .phase-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--bg-surface-alt);
+      color: var(--accent-brass-dark);
+    }
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .checklist li label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--ink-espresso);
+    }
+    .checklist input[type="checkbox"] {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-brass-dark);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .checklist li.done label {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+      opacity: 0.75;
+    }
+
+    /* Responsive for IDE Side-by-Side */
+    @media (max-width: 960px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-warm);
+      }
+      body { flex-direction: column; }
+      .main { margin-left: 0; padding: 24px 20px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-tag">Engineering Blueprint</div>
+      <div class="brand-title">Warm Artisan 3D Cafe</div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-header">
+        <span>Build Progress</span>
+        <span id="progressText">0% (0/0)</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <nav>
+      <ul class="nav-list">
+        <li><a href="#architecture">1. System Architecture</a></li>
+        <li><a href="#design-tokens" class="nav-sub">Design Tokens & Theme</a></li>
+        <li><a href="#flows">2. Detailed User & Logic Flows</a></li>
+        <li><a href="#asset-pipeline">3. 3D Asset Pipeline (Your Models)</a></li>
+        <li><a href="#repo-structure">4. Repo Structure & Setup</a></li>
+        <li><a href="#database">5. Supabase SQL Schema</a></li>
+        <li><a href="#starter-code">6. Core Implementation Code</a></li>
+        <li><a href="#phases">7. Phase-Wise Development Plan</a></li>
+        <li><a href="#testing">8. Testing & QA Matrix</a></li>
+        <li><a href="#deployment">9. Deployment & Handover</a></li>
+      </ul>
+    </nav>
+
+    <button class="reset-btn" id="resetProgress">Reset Checklist Progress</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="hero-banner">
+      <h1>Warm Artisan 3D Cafe — Full-Stack Blueprint</h1>
+      <p>
+        Apple-style spatial product showcase merged with real-time hospitality logic: custom drink configurator,
+        interactive table diorama reservations, QR dine-in ordering, Razorpay UPI/card checkout, live Kitchen Display System (KDS),
+        and dynamic physical-to-digital cafe aesthetic synchronization.
+      </p>
+      <div class="pill-row">
+        <span class="pill">Next.js App Router + React 19</span>
+        <span class="pill">React Three Fiber v9 + Drei</span>
+        <span class="pill">GSAP ScrollTrigger</span>
+        <span class="pill">Supabase Realtime + Auth</span>
+        <span class="pill">Zustand State</span>
+        <span class="pill">Razorpay (UPI / Cards)</span>
+      </div>
+    </div>
+
+    <!-- SECTION 1: ARCHITECTURE -->
+    <section id="architecture">
+      <h2>1. System Architecture & Aesthetic Bridge</h2>
+      <p>
+        The golden rule of this architecture: <strong>the 3D WebGL layer is strictly isolated inside dynamically loaded client boundaries</strong>,
+        while SEO, menu data, checkout security, and real-time order state live in Next.js Server Actions, Supabase, and a crisp 2D HTML/Tailwind HUD.
+      </p>
+
+      <div class="flow-diagram">
+        <h4>High-Level Architecture</h4>
+        <div class="flow-row">
+          <div class="flow-node dark">Browser Client (Next.js)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">2D HUD Layer (Cart, Modifiers, Razorpay Modal)</div>
+          <span class="flow-arrow">+</span>
+          <div class="flow-node">3D Canvas Layer (R3F Isolated, Lazy GLBs)</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-node dark">Next.js API / Server Actions</div>
+          <span class="flow-arrow">↔</span>
+          <div class="flow-node">Supabase (Postgres + RLS + Realtime WS)</div>
+          <span class="flow-arrow">↔</span>
+          <div class="flow-node">Razorpay API + Webhooks</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-node dark">Cafe Owner Tablet (/admin)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">KDS Order Queue + Stock Toggle + 3D Chalkboard CMS</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Live WebSocket Broadcast to All Visitors</div>
+        </div>
+      </div>
+
+      <h3 id="design-tokens">Warm Artisan Design Tokens</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h4>Color Palette</h4>
+          <p><strong>Oat Cream:</strong> <code>#F7F3EE</code> (Page BG)</p>
+          <p><strong>Espresso Ink:</strong> <code>#1C1714</code> (Text & Dark UI)</p>
+          <p><strong>Burnished Brass:</strong> <code>#C58B57</code> (CTAs & Highlights)</p>
+          <p><strong>Roast Terracotta:</strong> <code>#B85D43</code> (Alerts / Hot Badges)</p>
+        </div>
+        <div class="card">
+          <h4>Typography & Lighting</h4>
+          <p><strong>Headings:</strong> Instrument Serif / Playfair Display</p>
+          <p><strong>UI & Pricing:</strong> Plus Jakarta Sans (Tabular nums)</p>
+          <p><strong>3D Lighting:</strong> Warm 3200K key light + golden-hour rim light + soft contact shadows</p>
+        </div>
+        <div class="card">
+          <h4>Physical-Digital Connectivity</h4>
+          <p><strong>Chalkboard Texture:</strong> Live text from DB rendered cleanly onto 3D counter sign</p>
+          <p><strong>Day/Evening Shift:</strong> Auto-warms 3D ambient light after 6:00 PM IST</p>
+          <p><strong>Table QR Routing:</strong> <code>/?table=4</code> locks Dine-In mode</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FLOWS -->
+    <section id="flows">
+      <h2>2. Detailed User & Business Logic Flows</h2>
+
+      <h3>Flow A: Customer Ordering Flow (3 Modes)</h3>
+      <div class="flow-diagram">
+        <div class="flow-row">
+          <div class="flow-node">Landing Hero / QR Scan (<code>?table=N</code>)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Scroll Showcase (Exploded Signature Drink)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">3D Tasting Pedestal (Select Hot/Iced/Milk)</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-node">Add to Zustand Cart</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Checkout Mode: Dine-In / Pickup Slot / Delivery</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node dark">Server Recalculates Price & Creates Razorpay Order</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-node">UPI / Card Payment</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">HMAC Signature + Webhook Verification</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Live Order Tracker (<code>/orders/[id]</code>) + Loyalty Points</div>
+        </div>
+      </div>
+
+      <h3>Flow B: 3D Diorama Table Reservation Flow</h3>
+      <div class="flow-diagram">
+        <div class="flow-row">
+          <div class="flow-node">User Scrolls to Cafe Diorama</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Pick Date + Time Slot (e.g., 5:00 PM IST)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Occupied 3D Tables Dim / Lock</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-node">Click Available 3D Seat (e.g., Window Bar #2)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Enter Name + Phone + Guests</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node dark">Supabase Transaction Checks Overlap & Inserts Booking</div>
+        </div>
+      </div>
+
+      <h3>Flow C: Owner Real-Time Sync Flow (<code>/admin</code>)</h3>
+      <div class="flow-diagram">
+        <div class="flow-row">
+          <div class="flow-node dark">New Paid Order Arrives</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Supabase Realtime Chimes Admin KDS</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Barista Marks: Preparing → Ready</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Customer Tracker Updates Instantly</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-node dark">Barista Toggles "Croissant: Out of Stock"</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">Realtime Broadcast to Active Clients</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">3D Cloche Frosted + Add Disabled</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 3D ASSET PIPELINE -->
+    <section id="asset-pipeline">
+      <h2>3. 3D Asset Pipeline (Preparing Your Downloaded Models)</h2>
+      <div class="callout warn">
+        <strong>Critical Step Before Coding:</strong> Raw downloaded 3D assets (especially from Sketchfab, TurboSquid, or Poly Haven) are often 15MB–80MB with 4K textures and off-center pivots. Never drop raw models directly into <code>/public/models/</code>. Run every downloaded model through this 4-step pipeline.
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Step</th>
+            <th>Tool</th>
+            <th>Target Spec</th>
+            <th>Why It Matters</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Convert & Center</strong></td>
+            <td>Blender (Free)</td>
+            <td>Format: <code>.glb</code> | Origin at bottom-center <code>(0,0,0)</code></td>
+            <td>Ensures objects sit cleanly on your 3D pedestal and rotate around their true center.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Inspect Geometry</strong></td>
+            <td><code>gltf-transform inspect</code></td>
+            <td>&lt; 25,000 triangles per hero object; &lt; 10 draw calls</td>
+            <td>Keeps mobile GPUs at 60 FPS without overheating or draining battery.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Compress (Draco + WebP)</strong></td>
+            <td><code>@gltf-transform/cli</code></td>
+            <td>File size <strong>&lt; 1.5 MB</strong> per model; textures capped at <code>1024px</code></td>
+            <td>Cuts 20MB models down by 80–95% for instant loading over Indian 4G/5G networks.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Generate R3F JSX</strong></td>
+            <td><code>npx gltfjsx</code></td>
+            <td>Typed TSX components with named mesh nodes</td>
+            <td>Lets you animate individual parts (e.g., lift glass dome, float ice cubes, swap liquid color).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>terminal — Optimize &amp; Convert Downloaded 3D Models</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><code># 1. Install glTF Transform CLI globally (requires Node 20+)
+npm install -g @gltf-transform/cli
+
+# 2. Inspect your raw downloaded model for heavy textures or meshes
+gltf-transform inspect ./raw-assets/coffee-cup.glb
+
+# 3. Optimize: Draco geometry compression + WebP textures resized to max 1024px
+gltf-transform optimize ./raw-assets/coffee-cup.glb ./public/models/coffee-cup.glb \
+  --compress draco \
+  --texture-compress webp \
+  --texture-size 1024
+
+# 4. Generate typed React Three Fiber component from the optimized GLB
+npx gltfjsx ./public/models/coffee-cup.glb --types --transform -o ./src/components/three/models/CoffeeCupModel.tsx</code></pre>
+      </div>
+
+      <div class="callout good">
+        <strong>Exploded Drink Tip:</strong> In Blender, separate your signature drink into named child meshes inside one `.glb`: <code>cup_glass</code>, <code>ice_cubes</code>, <code>milk_layer</code>, <code>espresso_swirl</code>, and <code>foam_top</code>. Once exported and processed with <code>gltfjsx</code>, GSAP can animate each mesh's Y-position independently on scroll!
+      </div>
+    </section>
+
+    <!-- SECTION 4: REPO STRUCTURE & SETUP -->
+    <section id="repo-structure">
+      <h2>4. Repository Structure & Project Setup</h2>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>terminal — Initialize Project &amp; Install Dependencies</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><code># Create Next.js App (TypeScript + Tailwind + App Router)
+npx create-next-app@latest artisan-cafe-3d --typescript --tailwind --eslint --app --src-dir
+
+cd artisan-cafe-3d
+
+# Install 3D Engine (React 19 + R3F v9; use @react-three/fiber@8 if on React 18)
+npm install three @types/three @react-three/fiber @react-three/drei gsap
+
+# Install Business Logic, State, DB & Payments
+npm install zustand @supabase/supabase-js @supabase/ssr razorpay lucide-react
+
+# Copy local Draco decoder from node_modules to public/draco/ (avoids external CDN failure)
+mkdir -p public/draco
+cp -r node_modules/three/examples/jsm/libs/draco/gltf/* public/draco/</code></pre>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>Folder Architecture</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><code>artisan-cafe-3d/
+├── public/
+│   ├── draco/                     # Local Draco WASM/JS decoders
+│   └── models/                    # Optimized .glb files (&lt; 1.5MB each)
+│       ├── hero-mug.glb
+│       ├── signature-exploded.glb
+│       ├── pastry-cloche.glb
+│       ├── bean-bag.glb
+│       └── cafe-diorama.glb
+├── supabase/
+│   └── schema.sql                 # Full DB schema + RLS policies
+├── src/
+│   ├── app/
+│   │   ├── page.tsx               # Main Apple-style 3D showcase + ordering
+│   │   ├── orders/[id]/page.tsx   # Live customer order status tracker
+│   │   ├── admin/
+│   │   │   ├── page.tsx           # KDS Queue + Stock + Chalkboard CMS
+│   │   │   └── login/page.tsx     # Supabase Staff Auth
+│   │   └── api/
+│   │       ├── checkout/route.ts          # Server price check + Razorpay order
+│   │       ├── reservations/route.ts      # Atomic table slot booking
+│   │       └── webhooks/razorpay/route.ts # HMAC signature verification
+│   ├── components/
+│   │   ├── three/
+│   │   │   ├── StudioCanvas.tsx   # Isolated R3F Canvas + ErrorBoundary + Fallback
+│   │   │   ├── HeroMugScene.tsx
+│   │   │   ├── ExplodedDrinkScene.tsx
+│   │   │   ├── TastingPedestal.tsx
+│   │   │   ├── BeanBag360.tsx
+│   │   │   └── CafeDiorama.tsx
+│   │   └── ui/
+│   │       ├── Navbar.tsx         # Live Open Status + Mode Badge (?table=N)
+│   │       ├── CustomizerPanel.tsx
+│   │       ├── CartDrawer.tsx
+│   │       └── ReservationDrawer.tsx
+│   ├── store/
+│   │   └── useCafeStore.ts        # Zustand cart, orderMode, activeItem, audio
+│   └── lib/
+│       ├── supabase/client.ts
+│       ├── supabase/server.ts
+│       └── pricing.ts             # Shared server/client modifier math</code></pre>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>next.config.ts</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><code>import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  transpilePackages: ["three"],
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "*.supabase.co" }
+    ]
+  }
+};
+
+export default nextConfig;</code></pre>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DATABASE SCHEMA -->
+    <section id="database">
+      <h2>5. Complete Supabase SQL Schema (Business Logic + Aesthetic CMS)</h2>
+      <p>Paste this into your Supabase SQL Editor. Prices are stored in <strong>paise (integers)</strong>—e.g. ₹260 = <code>26000</code>—to eliminate floating-point rounding bugs.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>supabase/schema.sql</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><code>-- Enable UUID extension
+create extension if not exists "uuid-ossp";
+
+-- 1. LIVE CAFE AESTHETICS & CONFIG (Connected to 3D Chalkboard & Status)
+create table cafe_config (
+  id int primary key default 1,
+  is_open boolean default true,
+  chalkboard_title text default 'Today''s Artisan Pour',
+  chalkboard_subtitle text default 'Monsoon Jaggery Cinnamon Latte — ₹260',
+  now_playing_track text default 'Khruangbin — Time (You and I)',
+  updated_at timestamptz default now()
+);
+insert into cafe_config (id) values (1) on conflict do nothing;
+
+-- 2. MENU ITEMS (Linked to 3D Model Keys)
+create table menu_items (
+  id uuid primary key default uuid_generate_v4(),
+  slug text unique not null,
+  name text not null,
+  category text not null check (category in ('coffee', 'pastry', 'beans', 'merch')),
+  description text,
+  base_price_paise int not null,
+  model_key text not null,          -- e.g., 'pastry-cloche', 'bean-bag', 'custom-cup'
+  in_stock boolean default true,
+  is_signature boolean default false,
+  modifiers jsonb default '[]'::jsonb, -- [{ "group": "Milk", "options": [{"label": "Oat Milk", "delta": 5000}] }]
+  created_at timestamptz default now()
+);
+
+-- 3. PHYSICAL CAFE TABLES (Linked to 3D Diorama Mesh IDs)
+create table cafe_tables (
+  id uuid primary key default uuid_generate_v4(),
+  table_number int unique not null,
+  diorama_node_id text unique not null, -- Exact mesh name in cafe-diorama.glb
+  zone_label text not null,             -- e.g., 'Sunlit Window Bar'
+  capacity int not null,
+  has_power_outlet boolean default false,
+  is_active boolean default true
+);
+
+-- 4. TABLE RESERVATIONS
+create table reservations (
+  id uuid primary key default uuid_generate_v4(),
+  table_id uuid references cafe_tables(id) on delete cascade,
+  customer_name text not null,
+  customer_phone text not null,
+  guests int not null,
+  reservation_date date not null,
+  time_slot text not null,              -- e.g., '17:00'
+  status text default 'confirmed' check (status in ('confirmed', 'seated', 'cancelled')),
+  created_at timestamptz default now(),
+  unique (table_id, reservation_date, time_slot) -- Prevents double booking at DB level!
+);
+
+-- 5. ORDERS & LINE ITEMS
+create table orders (
+  id uuid primary key default uuid_generate_v4(),
+  order_code text unique not null,      -- e.g., 'ART-1042'
+  order_mode text not null check (order_mode in ('dine_in', 'pickup', 'delivery')),
+  table_number int,
+  pickup_slot text,
+  delivery_address jsonb,
+  customer_name text not null,
+  customer_phone text not null,
+  subtotal_paise int not null,
+  tax_paise int not null,
+  total_paise int not null,
+  razorpay_order_id text unique,
+  razorpay_payment_id text,
+  payment_status text default 'pending' check (payment_status in ('pending', 'paid', 'failed')),
+  kitchen_status text default 'queued' check (kitchen_status in ('queued', 'preparing', 'ready', 'completed')),
+  created_at timestamptz default now()
+);
+
+create table order_items (
+  id uuid primary key default uuid_generate_v4(),
+  order_id uuid references orders(id) on delete cascade,
+  menu_item_id uuid references menu_items(id),
+  item_name text not null,
+  quantity int not null check (quantity &gt; 0),
+  selected_modifiers jsonb default '[]'::jsonb,
+  unit_price_paise int not null
+);
+
+-- 6. LOYALTY ACCOUNTS
+create table loyalty_accounts (
+  phone text primary key,
+  points int default 0,
+  stamps int default 0,
+  updated_at timestamptz default now()
+);
+
+-- Enable Realtime on tables needed for live UI & KDS
+alter publication supabase_realtime add table cafe_config, menu_items, orders, reservations;
+
+-- Basic RLS Policies (Public read for catalog/config; authenticated staff for mutations)
+alter table cafe_config enable row level security;
+alter table menu_items enable row level security;
+alter table cafe_tables enable row level security;
+alter table orders enable row level security;
+
+create policy "Public read config" on cafe_config for select using (true);
+create policy "Public read menu" on menu_items for select using (true);
+create policy "Public read tables" on cafe_tables for select using (true);
+-- Orders & Reservations mutated securely via Next.js Server Actions / Service Role Key</code></pre>
+      </div>
+    </section>
+
+    <!-- SECTION 6: STARTER IMPLEMENTATION CODE -->
+    <section id="starter-code">
+      <h2>6. Core Starter Code Templates</h2>
+
+      <h3>A. Isolated 3D Studio Canvas with Draco + Fallback</h3>
+      <p>Use this wrapper for every 3D scene so SSR never crashes and mobile GPUs stay protected.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>src/components/three/StudioCanvas.tsx</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><code>"use client";
+
+import React, { Suspense, useState, useEffect } from "react";
+import { Canvas } from "@react-three/fiber";
+import { ContactShadows, Environment, useGLTF } from "@react-three/drei";
+
+// Point Drei's GLTF loader to local Draco decoders
+useGLTF.setDecoderPath("/draco/");
+
+interface StudioCanvasProps {
+  children: React.ReactNode;
+  fallbackImage?: string;
+  cameraPosition?: [number, number, number];
+  fov?: number;
+  className?: string;
+}
+
+export default function StudioCanvas({
+  children,
+  fallbackImage = "/images/fallback-artisan-cup.webp",
+  cameraPosition = [0, 0.8, 3.2],
+  fov = 38,
+  className = "w-full h-[500px]",
+}: StudioCanvasProps) {
+  const [webglSupported, setWebglSupported] = useState(true);
+  const [isEvening, setIsEvening] = useState(false);
+
+  useEffect(() => {
+    try {
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+      if (!gl) setWebglSupported(false);
+    } catch {
+      setWebglSupported(false);
+    }
+    const hour = new Date().getHours();
+    setIsEvening(hour &gt;= 18 || hour &lt; 6);
+  }, []);
+
+  if (!webglSupported) {
+    return (
+      &lt;div className={`${className} flex items-center justify-center rounded-2xl bg-[#EFE8DF]`}&gt;
+        &lt;img src={fallbackImage} alt="Artisan Cafe Showcase" className="max-h-full object-contain" /&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  return (
+    &lt;div className={className}&gt;
+      &lt;Canvas
+        dpr={[1, 2]}
+        shadows
+        camera={{ position: cameraPosition, fov }}
+        gl={{ antialias: true, powerPreference: "high-performance" }}
+      &gt;
+        {/* Warm Artisan Lighting — Shifts warmer in evening */}
+        &lt;ambientLight intensity={isEvening ? 0.35 : 0.55} color="#FFF3E0" /&gt;
+        &lt;directionalLight
+          position={[4, 6, 4]}
+          intensity={isEvening ? 1.8 : 2.2}
+          color={isEvening ? "#FFB978" : "#FFF6E9"}
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+        /&gt;
+        &lt;spotLight position={[-4, 3, -3]} intensity={1.1} color="#C58B57" /&gt;
+
+        &lt;Suspense fallback={null}&gt;
+          {children}
+          &lt;Environment preset="apartment" environmentIntensity={0.45} /&gt;
+          &lt;ContactShadows position={[0, -0.75, 0]} opacity={0.42} scale={6} blur={2.2} color="#2C1E16" /&gt;
+        &lt;/Suspense&gt;
+      &lt;/Canvas&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+      </div>
+
+      <h3>B. Zustand Store (Cart + Order Mode + 3D Drink State)</h3>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>src/store/useCafeStore.ts</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><code>import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export type OrderMode = "dine_in" | "pickup" | "delivery";
+
+export interface CartItem {
+  cartKey: string; // itemId + sorted modifiers hash
+  menuItemId: string;
+  name: string;
+  quantity: number;
+  unitPricePaise: number;
+  selectedModifiers: { group: string; label: string; delta: number }[];
+}
+
+interface CafeState {
+  orderMode: OrderMode;
+  tableNumber: number | null;
+  cart: CartItem[];
+  isCartOpen: boolean;
+  // Live 3D Customizer state
+  activeTemperature: "hot" | "iced";
+  activeSize: "regular" | "large";
+
+  setDineInTable: (tableNum: number) =&gt; void;
+  setOrderMode: (mode: OrderMode) =&gt; void;
+  set3DDrinkPreview: (temp: "hot" | "iced", size: "regular" | "large") =&gt; void;
+  addToCart: (item: Omit&lt;CartItem, "cartKey"&gt;) =&gt; void;
+  updateQty: (cartKey: string, delta: number) =&gt; void;
+  clearCart: () =&gt; void;
+  toggleCart: (open?: boolean) =&gt; void;
+}
+
+export const useCafeStore = create&lt;CafeState&gt;()(
+  persist(
+    (set) =&gt; ({
+      orderMode: "pickup",
+      tableNumber: null,
+      cart: [],
+      isCartOpen: false,
+      activeTemperature: "hot",
+      activeSize: "regular",
+
+      setDineInTable: (tableNum) =&gt;
+        set({ orderMode: "dine_in", tableNumber: tableNum }),
+
+      setOrderMode: (mode) =&gt;
+        set({ orderMode: mode, tableNumber: mode === "dine_in" ? 1 : null }),
+
+      set3DDrinkPreview: (activeTemperature, activeSize) =&gt;
+        set({ activeTemperature, activeSize }),
+
+      addToCart: (newItem) =&gt;
+        set((state) =&gt; {
+          const modHash = newItem.selectedModifiers
+            .map((m) =&gt; `${m.group}:${m.label}`)
+            .sort()
+            .join("|");
+          const cartKey = `${newItem.menuItemId}__${modHash}`;
+          const existing = state.cart.find((i) =&gt; i.cartKey === cartKey);
+
+          if (existing) {
+            return {
+              isCartOpen: true,
+              cart: state.cart.map((i) =&gt;
+                i.cartKey === cartKey ? { ...i, quantity: i.quantity + newItem.quantity } : i
+              ),
+            };
+          }
+          return { isCartOpen: true, cart: [...state.cart, { ...newItem, cartKey }] };
+        }),
+
+      updateQty: (cartKey, delta) =&gt;
+        set((state) =&gt; ({
+          cart: state.cart
+            .map((i) =&gt; (i.cartKey === cartKey ? { ...i, quantity: i.quantity + delta } : i))
+            .filter((i) =&gt; i.quantity &gt; 0),
+        })),
+
+      clearCart: () =&gt; set({ cart: [] }),
+      toggleCart: (open) =&gt; set((state) =&gt; ({ isCartOpen: open ?? !state.isCartOpen })),
+    }),
+    { name: "artisan-cafe-cart" }
+  )
+);</code></pre>
+      </div>
+
+      <h3>C. Secure Checkout API Route (Server-Side Price Calculation + Razorpay)</h3>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>src/app/api/checkout/route.ts</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><code>import { NextRequest, NextResponse } from "next/server";
+import Razorpay from "razorpay";
+import { createClient } from "@supabase/supabase-js";
+
+const razorpay = new Razorpay({
+  key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
+  key_secret: process.env.RAZORPAY_KEY_SECRET!,
+});
+
+const supabaseAdmin = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { items, orderMode, tableNumber, pickupSlot, customerName, customerPhone } = body;
+
+    if (!items?.length) {
+      return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
+    }
+
+    // 1. Fetch authoritative prices &amp; stock from Supabase (NEVER trust client prices)
+    const itemIds = items.map((i: { menuItemId: string }) =&gt; i.menuItemId);
+    const { data: dbItems, error } = await supabaseAdmin
+      .from("menu_items")
+      .select("*")
+      .in("id", itemIds);
+
+    if (error || !dbItems) throw new Error("Failed to verify menu items");
+
+    let subtotalPaise = 0;
+    const verifiedLineItems = items.map((reqItem: any) =&gt; {
+      const dbItem = dbItems.find((d) =&gt; d.id === reqItem.menuItemId);
+      if (!dbItem || !dbItem.in_stock) {
+        throw new Error(`${dbItem?.name || "Item"} is currently out of stock`);
+      }
+
+      // Sum valid modifier deltas from DB JSON
+      let modTotal = 0;
+      for (const sel of reqItem.selectedModifiers || []) {
+        const group = (dbItem.modifiers || []).find((g: any) =&gt; g.group === sel.group);
+        const opt = group?.options?.find((o: any) =&gt; o.label === sel.label);
+        if (opt) modTotal += opt.delta;
+      }
+
+      const unitPrice = dbItem.base_price_paise + modTotal;
+      subtotalPaise += unitPrice * reqItem.quantity;
+
+      return {
+        menu_item_id: dbItem.id,
+        item_name: dbItem.name,
+        quantity: reqItem.quantity,
+        selected_modifiers: reqItem.selectedModifiers || [],
+        unit_price_paise: unitPrice,
+      };
+    });
+
+    const taxPaise = Math.round(subtotalPaise * 0.05); // 5% GST (India F&amp;B standard)
+    const totalPaise = subtotalPaise + taxPaise;
+    const orderCode = `ART-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    // 2. Create Razorpay Order
+    const rzpOrder = await razorpay.orders.create({
+      amount: totalPaise,
+      currency: "INR",
+      receipt: orderCode,
+    });
+
+    // 3. Persist pending order in Supabase
+    const { data: order, error: orderErr } = await supabaseAdmin
+      .from("orders")
+      .insert({
+        order_code: orderCode,
+        order_mode: orderMode,
+        table_number: tableNumber,
+        pickup_slot: pickupSlot,
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        subtotal_paise: subtotalPaise,
+        tax_paise: taxPaise,
+        total_paise: totalPaise,
+        razorpay_order_id: rzpOrder.id,
+        payment_status: "pending",
+      })
+      .select()
+      .single();
+
+    if (orderErr) throw orderErr;
+
+    await supabaseAdmin.from("order_items").insert(
+      verifiedLineItems.map((li: any) =&gt; ({ ...li, order_id: order.id }))
+    );
+
+    return NextResponse.json({
+      orderId: order.id,
+      orderCode,
+      razorpayOrderId: rzpOrder.id,
+      amount: totalPaise,
+      currency: "INR",
+    });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 400 });
+  }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- SECTION 7: PHASES -->
+    <section id="phases">
+      <h2>7. Phase-Wise Development Distribution (Interactive)</h2>
+      <p>Check off tasks as you build in your IDE. Progress is saved automatically in your browser.</p>
+
+      <div class="phase-card">
+        <div class="phase-head">
+          <h3>Phase 1: Foundation &amp; 3D Asset Optimization</h3>
+          <span class="badge">Days 1–3</span>
+        </div>
+        <ul class="checklist">
+          <li><label><input type="checkbox" data-task="p1-1"> Audit all downloaded 3D models in Blender (center origin, scale in meters, name child meshes).</label></li>
+          <li><label><input type="checkbox" data-task="p1-2"> Run <code>gltf-transform optimize</code> with Draco + WebP (1024px) until every GLB is &lt; 1.5MB.</label></li>
+          <li><label><input type="checkbox" data-task="p1-3"> Scaffold Next.js App Router + Tailwind + Warm Artisan CSS tokens (<code>#F7F3EE</code> / <code>#1C1714</code> / <code>#C58B57</code>).</label></li>
+          <li><label><input type="checkbox" data-task="p1-4"> Configure <code>next.config.ts</code> (<code>transpilePackages: ['three']</code>) &amp; copy Draco decoders to <code>/public/draco/</code>.</label></li>
+          <li><label><input type="checkbox" data-task="p1-5"> Build <code>StudioCanvas.tsx</code> with warm studio lighting, evening shift logic, and WebGL fallback.</label></li>
+        </ul>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-head">
+          <h3>Phase 2: Apple-Style 3D Showcases &amp; Scroll Choreography</h3>
+          <span class="badge">Days 4–8</span>
+        </div>
+        <ul class="checklist">
+          <li><label><input type="checkbox" data-task="p2-1"> Generate typed R3F components using <code>npx gltfjsx --types --transform</code>.</label></li>
+          <li><label><input type="checkbox" data-task="p2-2"> Build <strong>Section 1 (Hero):</strong> Floating ceramic mug + gentle steam shader/particles + cursor tilt.</label></li>
+          <li><label><input type="checkbox" data-task="p2-3"> Build <strong>Section 2 (Exploded Drink):</strong> Sticky canvas wired to GSAP ScrollTrigger + ingredient callout pins.</label></li>
+          <li><label><input type="checkbox" data-task="p2-4"> Build <strong>Section 3 (Tasting Pedestal):</strong> Split-screen customizer swapping Hot ceramic mug ↔ Iced glass live.</label></li>
+          <li><label><input type="checkbox" data-task="p2-5"> Build <strong>Section 4 (Roastery Shelf):</strong> 360° rotatable 3D coffee bag with grind selector.</label></li>
+          <li><label><input type="checkbox" data-task="p2-6"> Build <strong>Section 5 (Cafe Diorama):</strong> Floating wood seating cutaway with clickable table pods &amp; hover tooltips.</label></li>
+        </ul>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-head">
+          <h3>Phase 3: Backend, Real-Time Aesthetic Sync &amp; Reservations</h3>
+          <span class="badge">Days 9–12</span>
+        </div>
+        <ul class="checklist">
+          <li><label><input type="checkbox" data-task="p3-1"> Create Supabase project &amp; execute <code>schema.sql</code> + seed realistic cafe menu &amp; tables.</label></li>
+          <li><label><input type="checkbox" data-task="p3-2"> Wire <code>useCafeStore.ts</code> (Zustand) with localStorage cart persistence &amp; URL <code>?table=N</code> QR detection.</label></li>
+          <li><label><input type="checkbox" data-task="p3-3"> Subscribe homepage to Supabase Realtime for live 3D Chalkboard text &amp; instant stock-out sync.</label></li>
+          <li><label><input type="checkbox" data-task="p3-4"> Implement <code>/api/reservations</code> with date/time slot checking &amp; conflict protection.</label></li>
+          <li><label><input type="checkbox" data-task="p3-5"> Add optional Cafe Ambience audio toggle + spinning vinyl "Now Playing" widget.</label></li>
+        </ul>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-head">
+          <h3>Phase 4: Razorpay Checkout, Loyalty &amp; Admin KDS</h3>
+          <span class="badge">Days 13–17</span>
+        </div>
+        <ul class="checklist">
+          <li><label><input type="checkbox" data-task="p4-1"> Build slide-over <code>CartDrawer.tsx</code> with smart pastry upsells and GST (5%) breakdown.</label></li>
+          <li><label><input type="checkbox" data-task="p4-2"> Implement <code>/api/checkout</code> (server-side price validation) + Razorpay UPI/Card modal.</label></li>
+          <li><label><input type="checkbox" data-task="p4-3"> Implement <code>/api/webhooks/razorpay</code> verifying <code>x-razorpay-signature</code> HMAC-SHA256 &amp; crediting loyalty stamps.</label></li>
+          <li><label><input type="checkbox" data-task="p4-4"> Build customer <code>/orders/[id]</code> live status page (Queued → Brewing → Ready).</label></li>
+          <li><label><input type="checkbox" data-task="p4-5"> Build Staff-authenticated <code>/admin</code> portal: Live KDS order board with chime, 1-tap stock toggles, &amp; Chalkboard editor.</label></li>
+        </ul>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-head">
+          <h3>Phase 5: Optimization, QA &amp; Production Launch</h3>
+          <span class="badge">Days 18–21</span>
+        </div>
+        <ul class="checklist">
+          <li><label><input type="checkbox" data-task="p5-1"> Profile WebGL draw calls (<code>renderer.info</code>) and enforce lazy-loading for off-screen 3D sections.</label></li>
+          <li><label><input type="checkbox" data-task="p5-2"> Run full Testing Matrix (mobile 4G, Razorpay edge cases, double-booking race condition).</label></li>
+          <li><label><input type="checkbox" data-task="p5-3"> Deploy to Vercel + configure production Razorpay Live keys &amp; webhook URL.</label></li>
+          <li><label><input type="checkbox" data-task="p5-4"> Print physical table QR codes pointing to <code>https://domain.com/?table=1..N</code>.</label></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECTION 8: TESTING -->
+    <section id="testing">
+      <h2>8. Testing &amp; QA Matrix</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Test Case</th>
+            <th>Expected Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Security / Pricing</strong></td>
+            <td>Tamper cart item price in browser LocalStorage/Network request before checkout.</td>
+            <td>Server ignores client unit price, recomputes from Supabase <code>menu_items</code> + GST, and bills accurate amount.</td>
+          </tr>
+          <tr>
+            <td><strong>Inventory Sync</strong></td>
+            <td>Owner toggles "Croissant" out of stock while customer has it in cart and clicks Pay.</td>
+            <td><code>/api/checkout</code> blocks order with clear 400 message; UI refreshes item to Sold Out immediately.</td>
+          </tr>
+          <tr>
+            <td><strong>Reservations</strong></td>
+            <td>Two users book Table #2 for 6:00 PM simultaneously.</td>
+            <td>Postgres unique constraint <code>(table_id, reservation_date, time_slot)</code> allows 1st and cleanly rejects 2nd.</td>
+          </tr>
+          <tr>
+            <td><strong>Payments (Razorpay)</strong></td>
+            <td>User pays via UPI and immediately closes browser tab before redirect completes.</td>
+            <td><code>/api/webhooks/razorpay</code> receives <code>payment.captured</code>, marks order <code>paid</code>, and triggers KDS anyway.</td>
+          </tr>
+          <tr>
+            <td><strong>3D Mobile Perf</strong></td>
+            <td>Test on mid-range Android phone with Chrome DevTools 4x CPU &amp; Slow 4G throttle.</td>
+            <td>First Contentful Paint &lt; 2.5s; 3D scenes maintain &ge; 45–60 FPS; no WebGL context crash on scroll.</td>
+          </tr>
+          <tr>
+            <td><strong>WebGL Fallback</strong></td>
+            <td>Disable WebGL in browser flags or simulate context loss.</td>
+            <td>High-res <code>.webp</code> fallback renders seamlessly; ordering &amp; reservation flows remain 100% functional.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 9: DEPLOYMENT -->
+    <section id="deployment">
+      <h2>9. Deployment &amp; Go-Live Runbook</h2>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>Environment Variables (.env.local / Vercel)</h4>
+          <p><code>NEXT_PUBLIC_SUPABASE_URL</code></p>
+          <p><code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code></p>
+          <p><code>SUPABASE_SERVICE_ROLE_KEY</code> (Server only)</p>
+          <p><code>NEXT_PUBLIC_RAZORPAY_KEY_ID</code></p>
+          <p><code>RAZORPAY_KEY_SECRET</code> (Server only)</p>
+          <p><code>RAZORPAY_WEBHOOK_SECRET</code> (Server only)</p>
+        </div>
+        <div class="card">
+          <h4>Asset &amp; CDN Caching Rules</h4>
+          <p>Serve <code>.glb</code> and <code>/draco/*</code> files with immutable caching so repeat visitors load 3D scenes from disk in 0ms:</p>
+          <p><code>Cache-Control: public, max-age=31536000, immutable</code></p>
+          <p>Tip: Version filenames (e.g., <code>hero-mug-v2.glb</code>) whenever you update a 3D model.</p>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <span>vercel.json — Immutable Caching for 3D GLBs &amp; Draco Decoders</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+        <pre><code>{
+  "headers": [
+    {
+      "source": "/models/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/draco/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}</code></pre>
+      </div>
+
+      <div class="callout">
+        <strong>Owner Handover Checklist:</strong>
+        (1) Set up a dedicated tablet at the espresso bar pinned to <code>https://yourdomain.com/admin</code> with screen wake-lock enabled.
+        (2) Generate branded brass/wood table tents with QR codes pointing to <code>https://yourdomain.com/?table=1</code> through <code>?table=N</code>.
+        (3) Test one live ₹10 transaction on Razorpay Live mode before announcing launch.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 1. Copy-to-Clipboard for all code blocks
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const code = btn.closest('.code-wrap').querySelector('pre').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+          const orig = btn.innerText;
+          btn.innerText = 'Copied!';
+          setTimeout(() => (btn.innerText = orig), 1500);
+        });
+      });
+    });
+
+    // 2. Persistent Checklist + Progress Bar (localStorage)
+    const STORAGE_KEY = 'warm_artisan_cafe_blueprint_v1';
+    const checkboxes = document.querySelectorAll('.checklist input[type="checkbox"]');
+    const progressText = document.getElementById('progressText');
+    const progressFill = document.getElementById('progressFill');
+
+    function loadProgress() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      checkboxes.forEach(cb => {
+        const id = cb.dataset.task;
+        cb.checked = !!saved[id];
+        cb.closest('li').classList.toggle('done', cb.checked);
+      });
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const total = checkboxes.length;
+      const done = Array.from(checkboxes).filter(cb => cb.checked).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      progressText.innerText = `${pct}% (${done}/${total})`;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        saved[cb.dataset.task] = cb.checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        cb.closest('li').classList.toggle('done', cb.checked);
+        updateProgressUI();
+      });
+    });
+
+    document.getElementById('resetProgress').addEventListener('click', () => {
+      if (confirm('Reset all build checklist progress?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        loadProgress();
+      }
+    });
+
+    // 3. Active Sidebar Highlighting on Scroll
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-list a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 120) current = sec.getAttribute('id');
+      });
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === `#${current}`);
+      });
+    });
+
+    loadProgress();
+  </script>
+</body>
+</html>
